@@ -364,10 +364,9 @@ puts the song back to its recipe, its chords too. Tune and MIDI out belong to th
 MODE (REC). The FM-1 is then in the chip's own update mode, where the web installer and M-VAVE's updater can reach
 it. In SAFE MODE, REC does the same. **With m-bootloader installed** (an option on the Install page), it catches REC
 before GIO-1 starts and the screen stays black: that is its update mode, the same chip's mode, for its M-Flasher
-tool and the rescue. Switch the FM-1 off and on again to leave it. m-bootloader's own menu is PLAY held at power-on;
-its WIPE USER DATA erases GIO-1's saved songs. On the newer FM-1s (UC25HQ80 flash chip, sold from late 2026), leave
-m-bootloader out: its author reports that one such FM-1 did not start after version 1.1 or 1.2 (the one the Install
-page offers) was installed, and the cause is not known.
+tool and the rescue. Switch the FM-1 off and on again to leave it. m-bootloader's own menu is PLAY held at power-on.
+On the newer FM-1s (UC25HQ80 flash chip, sold from late 2026), leave m-bootloader out: its author reports that one such FM-1 did not start after version 1.1 or 1.2 was installed,
+and the cause is not known. The Install page now offers 2.4, which GIO-1 hasn't been tried with on a newer FM-1.
 
 **Calibration:** if a button or knob does the wrong thing, hold OCT− and OCT+ while you switch the FM-1 on, and follow
 the screen.

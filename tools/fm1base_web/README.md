@@ -1,6 +1,6 @@
 # fm1-base's web pages, as GIO-1's site uses them
 
-Copied unchanged from [fm1-base](https://github.com/charlesvestal/fm1-base) at `c8e0599`, the commit `base/` links
+Copied unchanged from [fm1-base](https://github.com/charlesvestal/fm1-base) at `290bd39`, the commit `base/` links
 (MPL-2.0, Charles Vestal; `fm1ports.js` also Chris Farrell's, see its header). They were first copied (at `2d8ed74`)
 because the fm1-base pinned then (`d8ff8f4`) had the older Mirror page; they are kept here so the site's three changes
 below are made to a known copy. Copy them again when `base/` moves.
