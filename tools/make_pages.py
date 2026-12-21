@@ -495,15 +495,15 @@ def main(out, pkg=None, version=None):
         if page_i.count("<h1>Install GIO-1</h1>") != 1:
             raise SystemExit("base/web/installer.html: no <h1>Install {{NAME}}</h1> for the warnings")
         page_i = page_i.replace("<h1>Install GIO-1</h1>", "<h1>Install GIO-1</h1>\n  " + caution)
-        # m-bootloader's own warning (its README, 1.2): under the option, shown with it
+        # m-bootloader's own warning (its README): under the option, shown with it
         mboot_end = ('github.com/jvitkauskas/m-bootloader<span class="sr" data-t="newtab"> (opens in a new tab)</span></a></p>\n'
                      '  </div>')
         if page_i.count(mboot_end) != 1:
             raise SystemExit("base/web/installer.html: the m-bootloader option has changed: place its caution again")
         mboot_caution = ('<p class="small" style="border-left:3px solid #b5451b;padding-left:.6rem"><strong>Caution: newer '
                          'FM-1s.</strong> FM-1s sold from late 2026 have a different flash chip (UCUN UC25HQ80). m-bootloader\'s '
-                         'author reports that one such FM-1 did not start after m-bootloader 1.1 or 1.2 (the version offered '
-                         'here) was installed, and the cause is not known yet. If your FM-1 was bought in late 2026 or later, or you are not sure, leave this unticked: '
+                         'author reports that one such FM-1 did not start after m-bootloader 1.1 or 1.2 was installed, and '
+                         'the cause is not known yet. The version offered here is newer (2.4), but GIO-1 has not been tried with it on such an FM-1. If your FM-1 was bought in late 2026 or later, or you are not sure, leave this unticked: '
                          'GIO-1 does not need it. With m-bootloader, REC held at power-on gives a black screen (its update '
                          'mode); switch off and on to leave it.</p>')
         page_i = page_i.replace(mboot_end, mboot_end[:-len('  </div>')] + '    ' + mboot_caution + '\n  </div>')
@@ -576,6 +576,8 @@ def main(out, pkg=None, version=None):
                         'header.site { margin-bottom: 8px; }</style>\n</head>', 1)
         (out / "mirror").mkdir(parents=True, exist_ok=True)
         (out / rel).write_text(mh, encoding="utf-8")
+    # fm1-base's fonts, which its pages (emu/, mirror/) load as ../fonts/fonts.css
+    shutil.copytree(BASE / "web" / "fonts", out / "fonts")
     # the screen reader's words files (fm1-reader): every one ever made, for the devices that point at them
     shutil.copytree(SRC / "app" / "web" / "words", out / "words")
     (out / ".nojekyll").write_text("")
