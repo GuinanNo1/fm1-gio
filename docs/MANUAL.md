@@ -5,10 +5,9 @@ plays itself from the moment it's switched on: an analog-style bass sequence (or
 or saws through a phaser, a synth lead that writes its own phrases, and four on the floor. Each song is a form of
 sections with their own chord changes; it loops for ever and changes as it goes. You steer it.
 
-> **Status: beta, no major issues so far.** GIO-1 0.3.2-beta has been tested on only two FM-1s so far, both with the
-> original flash chip and with m-bootloader, with no issues. It hasn't yet been tried on one of the newer FM-1s with
-> the UC25HQ80 flash chip, which it now supports. Still, install with caution: it is unofficial firmware, and any unofficial firmware can in
-> rare cases leave an FM-1 that won't start. The safety nets and the way back to M-VAVE's firmware are on the
+> **Status: beta, no major issues so far.** GIO-1 0.3.3-beta has been tested on only one FM-1 so far, with no issues
+> (0.3.2 on two). It hasn't yet been confirmed on one of the newer FM-1s with the UC25HQ80 flash chip, which it
+> supports. Still, install with caution: it is unofficial firmware, and any unofficial firmware can in rare cases leave an FM-1 that won't start. The safety nets and the way back to M-VAVE's firmware are on the
 > [Install page](https://guinanno1.github.io/fm1-gio/install/).
 
 ---
