@@ -12,10 +12,9 @@ hold a section, push it on to the next.
 
 ![The Song page: Feel's verse, the bass's sixteen steps round the chord, the form across the top](docs/img/screen-song.png) ![Heaven at full tempo](docs/img/screen-heaven.png) ![The Bass page](docs/img/screen-bass.png)
 
-**Status: beta, no major issues so far.** The latest release, [0.3.2-beta](https://github.com/GuinanNo1/fm1-gio/releases/tag/v0.3.2-beta),
-has been tested on only two FM-1s so far, both with the original flash chip and with m-bootloader, with no issues. It
-hasn't yet been tried on one of the newer FM-1s with the UC25HQ80 flash chip, which it now supports (0.3.1 was installed
-on three FM-1s with no major issues reported). Still, install with caution: GIO-1 is
+**Status: beta, no major issues so far.** The latest release, [0.3.3-beta](https://github.com/GuinanNo1/fm1-gio/releases/tag/v0.3.3-beta),
+has been tested on only one FM-1 so far, with no issues (0.3.2 on two). It hasn't yet been confirmed on one of the newer
+FM-1s with the UC25HQ80 flash chip, which it supports. Still, install with caution: GIO-1 is
 unofficial firmware, and any unofficial firmware can in rare cases leave an FM-1 that won't start. See
 [BUILDING.md](BUILDING.md) for the toolchain.
 
