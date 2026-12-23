@@ -62,7 +62,7 @@
 <main>
   <button type="button" class="lang" id="lang" lang="ja">日本語</button>
   <h1>Install GIO-1</h1>
-  <div style="border:2px solid #c08a1e;border-radius:10px;padding:.7rem 1rem;margin:1rem 0"><p style="margin:.2rem 0"><strong>Beta: no major issues so far, but install with caution.</strong> GIO-1 is unofficial firmware, not made, endorsed or supported by M-VAVE. It has been tested on only two FM-1s so far, with no issues, but any unofficial firmware can in rare cases leave an FM-1 that won't start. You install it at your own risk.</p><p style="margin:.4rem 0"><strong>Tested so far:</strong> two FM-1s, both with the original flash chip and with m-bootloader installed too. Not yet one of the newer FM-1s with the UC25HQ80 flash chip, which this version now supports: if you have one, please report how it goes in the Issues.</p><p style="margin:.4rem 0 .2rem"><strong>The safety nets:</strong> a crash restarts it; two failed starts in a row bring up SAFE MODE (no sound, USB on: install again, or go back to stock below); past that, the chip's own update mode, from which the rescue tool puts M-VAVE's firmware back. Update mode by hand: hold REC while switching the FM-1 on, until the screen says UPDATE MODE; with m-bootloader installed, the screen stays black instead (its update mode, the same chip's mode). Switch off and on again to leave it.</p></div>
+  <div style="border:2px solid #c08a1e;border-radius:10px;padding:.7rem 1rem;margin:1rem 0"><p style="margin:.2rem 0"><strong>Beta: no major issues so far, but install with caution.</strong> GIO-1 is unofficial firmware, not made, endorsed or supported by M-VAVE. This version has been tested on only one FM-1 so far, with no issues, but any unofficial firmware can in rare cases leave an FM-1 that won't start. You install it at your own risk.</p><p style="margin:.4rem 0"><strong>Tested so far:</strong> one FM-1 (0.3.2: two). Not yet confirmed on one of the newer FM-1s with the UC25HQ80 flash chip, which this version supports: if you have one, please report how it goes in the Issues.</p><p style="margin:.4rem 0 .2rem"><strong>The safety nets:</strong> a crash restarts it; two failed starts in a row bring up SAFE MODE (no sound, USB on: install again, or go back to stock below); past that, the chip's own update mode, from which the rescue tool puts M-VAVE's firmware back. Update mode by hand: hold REC while switching the FM-1 on, until the screen says UPDATE MODE; with m-bootloader installed, the screen stays black instead (its update mode, the same chip's mode). Switch off and on again to leave it.</p></div>
   <p data-t="intro">Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.</p>
   <p data-t="warn">Do not unplug the USB cable while writing.</p>
   <p class="small" data-t="direct"></p>
@@ -74,7 +74,7 @@
     <p class="opt"><input type="checkbox" id="mboot"><label for="mboot" data-t="mboot"></label></p>
     <p class="small"><span data-t="mbootwhy"></span>
       <a href="https://github.com/jvitkauskas/m-bootloader" target="_blank" rel="noopener">github.com/jvitkauskas/m-bootloader<span class="sr" data-t="newtab"> (opens in a new tab)</span></a></p>
-    <p class="small" style="border-left:3px solid #b5451b;padding-left:.6rem"><strong>Caution: newer FM-1s.</strong> FM-1s sold from late 2026 have a different flash chip (UCUN UC25HQ80). m-bootloader's author reports that one such FM-1 did not start after m-bootloader 1.1 or 1.2 (the version offered here) was installed, and the cause is not known yet. If your FM-1 was bought in late 2026 or later, or you are not sure, leave this unticked: GIO-1 does not need it. With m-bootloader, REC held at power-on gives a black screen (its update mode); switch off and on to leave it.</p>
+    <p class="small" style="border-left:3px solid #b5451b;padding-left:.6rem"><strong>Caution: newer FM-1s.</strong> FM-1s sold from late 2026 have a different flash chip (UCUN UC25HQ80). m-bootloader's author reports that one such FM-1 did not start after m-bootloader 1.1 or 1.2 was installed, and the cause is not known yet. The version offered here is newer (2.4), but GIO-1 has not been tried with it on such an FM-1. If your FM-1 was bought in late 2026 or later, or you are not sure, leave this unticked: GIO-1 does not need it. With m-bootloader, REC held at power-on gives a black screen (its update mode); switch off and on to leave it.</p>
   </div>
   <p class="backup"><strong data-t="bakh">Back up first.</strong> <span data-t="confirmbak"></span>
     <a class="baklink" href="../backup/" target="_blank" rel="noopener"><span data-t="backuplink"></span><span class="sr" data-t="newtab"> (opens in a new tab)</span></a></p>
@@ -161,12 +161,20 @@ function usualName(name, names = PORT_NAMES) {
   return names.some((p) => n.includes(p));
 }
 
-const livePorts = (map) => [...map.values()].filter((p) => p.state !== "disconnected");
+// never a Bluetooth MIDI port: an FM-1 paired over Bluetooth shows one beside its USB port, an install or a backup over
+// it is not offered, and it answers nothing asked of it. bluetooth = true: a list the user picks from by hand (the mirror
+// page's two drop-downs) keeps them, after the others
+const IS_BLUETOOTH = (name) => /bluetooth/i.test(name || "");
+const livePorts = (map, bluetooth = false) => {
+  const live = [...map.values()].filter((p) => p.state !== "disconnected" && (bluetooth || !IS_BLUETOOTH(p.name)));
+  return bluetooth ? [...live.filter((p) => !IS_BLUETOOTH(p.name)), ...live.filter((p) => IS_BLUETOOTH(p.name))] : live;
+};
 
 // an input's output: the one with its name; else the only one with its name but for a number at the end (Windows
-// numbers each port); else the only output there is. null: none
+// numbers each port); else the only output there is. null: none. A Bluetooth input (picked by hand) looks among the
+// Bluetooth outputs too
 function outputFor(access, input) {
-  const outs = livePorts(access.outputs);
+  const outs = livePorts(access.outputs, IS_BLUETOOTH(input.name));
   const bare = (s) => (s || "").replace(/\s+\d+$/, "");
   const same = outs.filter((o) => bare(o.name) === bare(input.name));
   return outs.find((o) => o.name === input.name) || (same.length === 1 ? same[0] : null) ||
@@ -380,11 +388,12 @@ const MAXDATA = 512;
 const FAST_CMD = 0x31, CHECK_CMD = 0x32, FAST_CHUNK = 4096, TABLE = 0xD0000000, TABLE_END = 0xE0000000;
 const LOADER_MARK = [..."FELUCCA-LOADER-1"].map((c) => c.charCodeAt(0));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Linux and ChromeOS: a 4 KiB answer of the fast install is a 4.7 KB SysEx message, and ALSA's sequencer drops what does
+// not fit its 4096-byte output buffer (snd_seq_midi output_buffer_size; LOOM-8 #72). Web MIDI can't send a message in
+// parts, so the classic install (512 B a read) there. Android has its own MIDI stack
+const isAlsa = (ua) => /Linux|CrOS/.test(ua || "") && !/Android/.test(ua || "");
 const IS_OTA = (id) => /^ota-/i.test(id.model);
 
-// an FM-1 paired over Bluetooth MIDI shows a port named "... Bluetooth" beside its USB one: it never answers an update
-// (and a Mac lists the paired one first), so no port with that word is asked, picked, listed or tried
-const IS_BLUETOOTH = (name) => /bluetooth/i.test(name || "");
 
 // M-VAVE's FM1 Open firmware (V10, 2026-10): its updater takes only a package it has been told about
 // first (cmd 49 reads its state, cmd 50 arms it with the image length and the package's SHA-256); then
@@ -533,6 +542,10 @@ async function ask(link, query, ms) {
 
 // the identity: HS_QUERY, then HS_FULL when the answer is NAME_ and three digits (a firmware on chip/ota.c tells its
 // whole identity so); the plain answer when nothing answers HS_FULL (M-VAVE's, an older build)
+// the identity a device answered is the package's: the whole of it, or NAME_ and three digits that start it (a firmware
+// that never answered HS_FULL; fm1_install.py's check, the same)
+const sameId = (text, product) => text === product || (/^[^_]+_\d{3}$/.test(text) && product.startsWith(text));
+
 async function handshake(link, tries = 3) {
   link.drain();
   for (let t = 0; t < tries; t++) {
@@ -638,7 +651,7 @@ class Updater {
     this.allowed = new Set();               // ports the user picked although their names are none of the usual ones
     this.baseline = null;                   // the ports when an update started (watch)
     this.answered = new Set();              // ports found by answering() (a page may remember them, as the user's picks)
-    this.classic = false;                   // never the fast install (write)
+    this.classic = isAlsa(globalThis.navigator && navigator.userAgent);   // never the fast install (write)
     this.pause = 10;                        // ms before each answer of the classic protocol (tests: 0)
   }
 
@@ -694,6 +707,21 @@ class Updater {
       link.close();
     }
     return null;
+  }
+
+  // a device back from an update that answered only NAME_ and three digits, the start of the identity it should have
+  // (product): asked again for its whole identity, for up to ms. Its first boot can be slow to answer HS_FULL (a
+  // firmware setting up its store after another firmware's: flash erased with the interrupts off), and handshake waits
+  // only 600 ms for it. The link closed after.
+  async settle(back, product, ms = 10000) {
+    const end = Date.now() + ms;
+    while (back.id.text !== product && product.startsWith(back.id.text) && Date.now() < end) {
+      await sleep(500);
+      const full = await ask(back.link, HS_FULL, 1500);
+      if (full === false) break;
+      if (full && full.model === back.id.model && full.text.startsWith(back.id.text)) back.id = full;
+    }
+    back.link.close();
   }
 
   async waitFor(filter, ms) {
@@ -782,8 +810,8 @@ class Updater {
     await sleep(3000);
     const back = await this.waitFor((id) => !IS_OTA(id), 40000);
     if (!back) throw fail("noreturn", "the device did not come back: power-cycle it");
-    back.link.close();
-    if (back.id.text !== product) throw fail("mismatch", `installed, but the device reports ${back.id.text}`, back.id.text);
+    await this.settle(back, product);
+    if (!sameId(back.id.text, product)) throw fail("mismatch", `installed, but the device reports ${back.id.text}`, back.id.text);
     step("done", back.id.text);
     return back.id.text;
   }
@@ -910,8 +938,8 @@ class Updater {
         await sleep(3000);
         const back = await this.waitFor((id) => !IS_OTA(id), 40000);
         if (!back) throw fail("noreturn", "the device did not come back: power-cycle it");
-        back.link.close();
-        if (back.id.text !== product) throw fail("mismatch", `written, but the device reports ${back.id.text}`, back.id.text);
+        await this.settle(back, product);
+        if (!sameId(back.id.text, product)) throw fail("mismatch", `written, but the device reports ${back.id.text}`, back.id.text);
         step("done", back.id.text);
       }
       return true;
@@ -961,7 +989,7 @@ const TEXT = {
     reportwait: "読み込み中…", reportnone: "応答がありません。FM-1 が GIO-1 を実行しているか確かめてください。",
     reportok: "読み込みました。コピーして送ってください。", reportcopied: "コピーしました。",
     mboot: "m-bootloader も書き込む: 電源を入れるときに PLAY を押したままでリカバリーメニュー、REC でアップデートモード。ファームウェアが起動しないときにも使えます。",
-    mbootwhy: "Julius Vitkauskas によるオープンなブートローダー（MIT）。M-VAVE のブートローダーと置き換わり、ファームウェアを更新しても残ります。「純正ファームウェアに戻す」で M-VAVE のものに戻ります。メニューの WIPE USER DATA は、ファームウェアが保存したものをすべて消去します。",
+    mbootwhy: "Julius Vitkauskas によるオープンなブートローダー（MIT）。M-VAVE のブートローダーと置き換わり、ファームウェアを更新しても残ります。「純正ファームウェアに戻す」で M-VAVE のものに戻ります。",
     confirmh: "インストールの前に",
     confirm1: "書き込み中、FM-1 の画面には UPDATING と進み具合が出るか、暗いままになります。このページに「完了しました」と出るまで、USB ケーブルを抜いたり電源を切ったりしないでください。数分かかることがあります。",
     confirmboot: "ファームウェアの後に m-bootloader を書き込みます。FM-1 はその間にもう一度再起動します。",
@@ -1028,7 +1056,7 @@ const TEXT = {
     reportwait: "Reading…", reportnone: "No answer. Check that the FM-1 is running GIO-1.",
     reportok: "Read. Copy it and send it.", reportcopied: "Copied.",
     mboot: "Also install m-bootloader: hold PLAY while switching on for a recovery menu, or REC for update mode, even when a firmware won't start.",
-    mbootwhy: "An open bootloader by Julius Vitkauskas (MIT). It replaces M-VAVE's bootloader and stays through firmware updates; \"Back to the stock firmware\" puts M-VAVE's back. Its menu's WIPE USER DATA erases everything firmwares have saved.",
+    mbootwhy: "An open bootloader by Julius Vitkauskas (MIT). It replaces M-VAVE's bootloader and stays through firmware updates; \"Back to the stock firmware\" puts M-VAVE's back.",
     confirmh: "Before you install",
     confirm1: "While it is written, the FM-1's screen shows UPDATING and a bar, or stays dark. Don't unplug the USB cable or switch the FM-1 off until this page says Done. It can take several minutes.",
     confirmboot: "m-bootloader is written after the firmware: the FM-1 restarts once more for it.",
@@ -1096,7 +1124,7 @@ const log = (t) => {
   if (atEnd) el.scrollTop = el.scrollHeight;
 };
 let image = null, boot = null, res = null;
-const meta = {"version": "0.3.2-beta", "product": "FM-1_58000302", "pkg": "../firmware/gio-0.3.2-beta.fwsc", "backup": false, "boot": {"pkg": "../firmware/m-bootloader-1.2.fwsc", "version": "1.2", "sha256": "0e89141f52d1f2d62198d4f69147a2c15c8360806e64d48002990a6fdab6d6dd"}};
+const meta = {"version": "0.3.3-beta", "product": "FM-1_58000303", "pkg": "../firmware/gio-0.3.3-beta.fwsc", "backup": false, "boot": {"pkg": "../firmware/m-bootloader-2.4.fwsc", "version": "2.4", "sha256": "28fb1336dbff22882f545169d57afbb5a732eeb6268331aaa444f1c657b286d3"}};
 /* the firmware's own steps around an install (its site's install_app script, or none): before(midi, ui) runs before
    anything is written, may ask (ui.ask) and returns its state, or false to stop there; after(midi, ui, state) once
    the new firmware has started (it waits for it itself). A failure in after is said, the install stays done */

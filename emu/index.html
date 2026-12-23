@@ -7,9 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GIO-1 Emulator</title>
 <meta name="description" content="GIO for the M-VAVE FM-1, in the browser: the same code the FM-1 runs.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 /* light: --muted, --accent and --teal darkened just enough for 4.5:1 on the cream */
 :root { --ground: #faf4e8; --ink: #48392f; --muted: #6e5c4b; --rule: #e6dccb; --accent: #b84a1e; --teal: #1b776e; --card: #fffaf1;
@@ -535,10 +533,18 @@ keys.forEach((k, i) => {
     keyHeldBy.set("p" + e.pointerId, i);
     syncKeys();
   });
-  // the strum plate: a finger that went down on a white key moves the held key as it slides
-  if (WHITE_K.includes(i)) k.hit.addEventListener("pointermove", (e) => {
+  // the strum plate: a finger that went down on a key moves the held key as it slides, over the black keys and the
+  // white (a glissando)
+  k.hit.addEventListener("pointermove", (e) => {
     const id = "p" + e.pointerId;
     if (!keyHeldBy.has(id)) return;
+    for (const b of BLACK_K) {                     // the black keys first: the white keys' 40 px reach up among them
+      const r = keys[b].hit.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom) {
+        if (keyHeldBy.get(id) !== b) { keyHeldBy.set(id, b); syncKeys(); }
+        return;
+      }
+    }
     for (const w of WHITE_K) {
       const r = keys[w].hit.getBoundingClientRect();
       if (e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top - 40 && e.clientY < r.bottom + 40) {
@@ -877,6 +883,10 @@ async function switchOn() {
         else if (m.type === "frame") {
           if (m.fb) drawScreen(m.fb);
           drawLights(m.buttons, m.keys, m.dimButtons, m.dimKeys);
+          if (m.backlight !== undefined) {           // plat_backlight: the screen as dim as the FM-1's (0 .. 16)
+            const f = m.backlight >= 16 ? "" : `brightness(${(m.backlight / 16).toFixed(3)})`;
+            if (screenEl.style.filter !== f) screenEl.style.filter = f;
+          }
           if (m.dimOp !== undefined) document.documentElement.style.setProperty("--dimop", m.dimOp);   // APP_DIM_LEVELS
           if (m.said) onSaid(m.said);
           window.emuLast = m;
